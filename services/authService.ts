@@ -34,9 +34,11 @@ class AuthService {
   private refreshToken: string | null = null;
 
   constructor() {
-    // Load tokens from localStorage on initialization
-    this.token = localStorage.getItem('auth_token');
-    this.refreshToken = localStorage.getItem('refresh_token');
+    // Load tokens from localStorage on initialization (client-side only)
+    if (typeof window !== 'undefined') {
+      this.token = localStorage.getItem('auth_token');
+      this.refreshToken = localStorage.getItem('refresh_token');
+    }
   }
 
   // Helper method for API requests
@@ -46,9 +48,9 @@ class AuthService {
   ): Promise<T> {
     const url = `${BASE_URL}${endpoint}`;
     
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(options.headers as Record<string, string>),
     };
 
     // Add auth token if available
@@ -152,9 +154,12 @@ class AuthService {
   logout(): void {
     this.token = null;
     this.refreshToken = null;
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('user_data');
+    
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('refresh_token');
+      localStorage.removeItem('user_data');
+    }
   }
 
   // Get current user
@@ -168,9 +173,11 @@ class AuthService {
       return user;
     } catch (error) {
       // Fallback to stored user data
-      const storedUser = localStorage.getItem('user_data');
-      if (storedUser) {
-        return JSON.parse(storedUser);
+      if (typeof window !== 'undefined') {
+        const storedUser = localStorage.getItem('user_data');
+        if (storedUser) {
+          return JSON.parse(storedUser);
+        }
       }
       return null;
     }
@@ -197,7 +204,10 @@ class AuthService {
 
       const data = await response.json();
       this.token = data.token;
-      localStorage.setItem('auth_token', data.token);
+      
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('auth_token', data.token);
+      }
       return true;
     } catch (error) {
       console.error('Token refresh error:', error);
@@ -214,15 +224,19 @@ class AuthService {
       });
 
       // Update stored user data
-      localStorage.setItem('user_data', JSON.stringify(user));
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('user_data', JSON.stringify(user));
+      }
       return user;
     } catch (error) {
       // Fallback for demo
-      const storedUser = localStorage.getItem('user_data');
-      if (storedUser) {
-        const user = { ...JSON.parse(storedUser), ...updates };
-        localStorage.setItem('user_data', JSON.stringify(user));
-        return user;
+      if (typeof window !== 'undefined') {
+        const storedUser = localStorage.getItem('user_data');
+        if (storedUser) {
+          const user = { ...JSON.parse(storedUser), ...updates };
+          localStorage.setItem('user_data', JSON.stringify(user));
+          return user;
+        }
       }
       throw error;
     }
@@ -267,11 +281,13 @@ class AuthService {
     this.token = authResponse.token;
     this.refreshToken = authResponse.refreshToken || null;
     
-    localStorage.setItem('auth_token', authResponse.token);
-    if (authResponse.refreshToken) {
-      localStorage.setItem('refresh_token', authResponse.refreshToken);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('auth_token', authResponse.token);
+      if (authResponse.refreshToken) {
+        localStorage.setItem('refresh_token', authResponse.refreshToken);
+      }
+      localStorage.setItem('user_data', JSON.stringify(authResponse.user));
     }
-    localStorage.setItem('user_data', JSON.stringify(authResponse.user));
   }
 
   // Verify email with token

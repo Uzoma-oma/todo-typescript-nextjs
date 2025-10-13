@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Button } from '../../../components/ui/button';
 import { useAuth } from '../../../contexts/AuthContext';
 import logo from "../../../assets/logo.png";
+import Image from 'next/image';
 
 type AuthMode = 'login' | 'signup' | 'forgot-password';
 
@@ -57,8 +58,13 @@ export default function AuthPage() {
       <div className="max-w-md w-full">
         {/* Logo and Title */}
         <div className="text-center mb-8 ">
-          <img src={logo} alt="Logo" className="h-10 mx-auto" />
-
+           <Image 
+     src={logo} 
+     alt="Logo" 
+     className="h-10 mx-auto" 
+     width={40} 
+     height={40}
+   />
 
           <h1 className="text-4xl font-bold text-white mb-2">
              Todo App

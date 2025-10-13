@@ -1,0 +1,7 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/ai-chat/page": "/ai-chat",
+  "/auth/page": "/auth",
+  "/page": "/",
+  "/todos/[id]/page": "/todos/[id]"
+}
